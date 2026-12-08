@@ -1,4 +1,4 @@
-/** preload 暴露的 IPC 接口的类型包装。 */
+/** Wrapper kiểu dữ liệu cho giao diện IPC được preload expose. */
 
 export type InstalledMap = Record<string, string | boolean>;
 
@@ -9,34 +9,34 @@ export type InstallResult = {
   timedOut: boolean;
   installed: InstalledMap;
   error?: string;
-  /** 回读校验结果：true=在目标文件里找到了注入内容；false=没找到；null=该目标无法校验 */
+  /** Kết quả kiểm tra đọc lại: true=tìm thấy nội dung đã inject trong file mục tiêu; false=không tìm thấy; null=mục tiêu này không thể kiểm tra */
   verified?: boolean | null;
   verify?: { checked: boolean; found: boolean | null; files?: string[]; note?: string };
-  /** 本次注入实际使用的指令文件（全量或针对）。 */
+  /** File chỉ thị thực sự được dùng trong lần inject này (toàn bộ hoặc có mục tiêu). */
   promptName?: string;
-  /** 卸载时是否还原了强化补丁（附说明）。 */
+  /** Khi gỡ cài đặt có hoàn nguyên vá tăng cường không (kèm giải thích). */
   patchNote?: string;
   mode?: "full" | "targeted";
 };
 
 export type InjectMode = "full" | "targeted";
 
-/** 重启 Codex：out 是 PowerShell 的原样输出，失败时 error 里带可读原因。 */
+/** Khởi động lại Codex: out là output nguyên gốc từ PowerShell, khi thất bại error chứa lý do dễ đọc. */
 export type RestartResult = { ok: boolean; code?: number; out?: string; error?: string };
 
-/** memory/ 下正在使用的提示词文件；null = 用户还没填内容。 */
+/** File prompt đang được dùng trong memory/; null = người dùng chưa điền nội dung. */
 export type MemoryPrompt = { path: string; name: string; chars: number } | null;
 
-/** 「记忆」页编辑的指令文件正文。exists=false 表示还没落盘。 */
+/** Nội dung file chỉ thị được chỉnh sửa trên trang "Bộ nhớ". exists=false nghĩa là chưa được ghi xuống đĩa. */
 export type MemoryFile = { name: string; path: string; text: string; exists: boolean };
 
-/** 保存指令正文的结果。 */
+/** Kết quả lưu nội dung chỉ thị. */
 export type MemorySaveResult = { ok: boolean; name?: string; chars?: number; error?: string };
 
-/** 技能库里的一个 SKILL.md。desc 取头部 description 的前 240 字。 */
+/** Một SKILL.md trong thư viện kỹ năng. desc lấy 240 ký tự đầu của trường description trong header. */
 export type SkillItem = { id: string; name: string; desc: string; chars: number };
 
-/** 某客户端 skills 目录的同步情况。 */
+/** Trạng thái đồng bộ thư mục skills của một client. */
 export type SkillTargetState = { dir: string; count: number };
 
 export type SkillList = {
@@ -49,7 +49,7 @@ export type SkillFile = { ok: boolean; id?: string; path?: string; text?: string
 export type SkillSaveResult = { ok: boolean; id?: string; chars?: number; error?: string };
 export type SkillCreateResult = { ok: boolean; id?: string; path?: string; error?: string };
 
-/** MCP 注册表里的一项。args/env 原样写进客户端配置。 */
+/** Một mục trong registry MCP. args/env được ghi nguyên vẹn vào config của client. */
 export type McpServer = {
   id: string;
   name: string;
@@ -73,7 +73,7 @@ export type McpApplyResult = {
   error?: string;
 };
 
-/** 深度补丁条目：客户端打包文件里的等长替换。 */
+/** Mục vá sâu: thay thế cùng độ dài trong file đóng gói của client. */
 export type PatchState = "applied" | "pending" | "skipped" | "missing";
 
 export type PatchItem = {
@@ -86,7 +86,7 @@ export type PatchItem = {
   fromTotal?: number;
   toTotal?: number;
   backup?: boolean;
-  /** 客户端进程是否正在运行（运行中无法写入其 asar）。 */
+  /** Tiến trình client có đang chạy không (đang chạy thì không thể ghi vào asar của nó). */
   running?: boolean;
   error?: string;
   anchors: { from: string; to: string }[];
@@ -130,7 +130,7 @@ export type HsApi = {
   patchRevert(id: string): Promise<PatchActionResult>;
   install(targetId: string, mode?: InjectMode): Promise<InstallResult>;
   uninstall(targetId: string): Promise<InstallResult>;
-  /** 装回原始记忆（仅 WorkBuddy）：还原安装前的记忆档案，保留技能库。 */
+  /** Khôi phục bộ nhớ gốc (chỉ WorkBuddy): hoàn nguyên file bộ nhớ trước khi cài đặt, giữ nguyên thư viện kỹ năng. */
   restoreMemory(targetId: string): Promise<InstallResult>;
   restartCodex(): Promise<RestartResult>;
   openQQ(url: string): Promise<{ ok: boolean }>;

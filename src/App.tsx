@@ -27,7 +27,6 @@ import {
   TUTORIAL_TITLE,
   QQ_GROUP,
   QQ_LINK,
-  RELAY_LINK,
 } from "./data/targets";
 import {
   hs,
@@ -472,7 +471,7 @@ export function App() {
 
   const openLink = async (url: string) => {
     const r = await hs.openQQ(url);
-    if (!r || !r.ok) setToast("链接打开失败，请手动访问 tuomi.club");
+    if (!r || !r.ok) setToast("链接打开失败");
   };
 
   /**
@@ -801,11 +800,10 @@ export function App() {
                 </p>
                 <div className="zx-row">
                   <Button label="加入 QQ 群" variant="secondary" onClick={() => void joinGroup()} />
-                  <Button label="满血中转站" variant="secondary" onClick={() => void openLink(RELAY_LINK)} />
                   <Button label="使用教程" variant="secondary" onClick={() => setTutorialOpen(true)} />
                   <Button label="退出工具" variant="ghost" onClick={() => void hs.quit()} />
                 </div>
-                <p className="zx-hint">QQ 群号 764635322 · 中转站 tuomi.club</p>
+                <p className="zx-hint">QQ 群号 764635322</p>
               </article>
               <article className="zx-panel">
                 <h3>{DISCLAIMER_TITLE}</h3>

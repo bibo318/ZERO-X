@@ -1,24 +1,25 @@
 "use strict";
 /*
-  深度补丁引擎。
+  Engine vá sâu.
 
-  只做一种补丁：在客户端打包文件（asar / JS）里做**等长文本替换**。
-  等长意味着文件大小不变，asar 的偏移表不会被破坏；带 integrity 的 asar
-  会同时把头部里的 SHA256 换掉，否则 Electron 启动校验失败直接退出。
+  Chỉ thực hiện một loại vá: **thay thế văn bản có cùng độ dài** trong file đóng gói của client (asar / JS).
+  Cùng độ dài nghĩa là kích thước file không đổi, bảng offset của asar không bị phá vỡ;
+  asar có integrity sẽ đồng thời thay SHA256 trong header, nếu không Electron sẽ
+  kiểm tra khi khởi động thất bại và thoát ngay.
 
-  状态：
-    applied  —— 替换值都在、原文都不在
-    pending  —— 原文还在
-    skipped  —— 原文和替换值都找不到（客户端升级改了写法，不乱改）
-    missing  —— 文件找不到或读不了
+  Trạng thái:
+    applied  —— tất cả giá trị thay thế đều có, không còn văn bản gốc
+    pending  —— văn bản gốc vẫn còn
+    skipped  —— không tìm thấy cả văn bản gốc lẫn giá trị thay thế (client đã nâng cấp thay đổi cú pháp, không thay bừa)
+    missing  —— không tìm thấy hoặc không đọc được file
 */
 
 const nodeFs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 
-// Electron 会给 fs 打 asar 补丁：直接读 .asar 文件本身会 ENOENT。
-// original-fs 是未打补丁的版本，专用于这种场景；普通 Node 下回退到 node:fs。
+// Electron sẽ vá asar lên fs: đọc trực tiếp file .asar sẽ gặp ENOENT.
+// original-fs là phiên bản chưa bị vá, dùng riêng cho trường hợp này; trong Node thông thường thì fallback về node:fs.
 let fs = nodeFs;
 try {
   fs = require("original-fs");
@@ -28,7 +29,7 @@ try {
 
 const BAK = ".zerox.bak";
 
-/** 补丁表。文件路径按候选列表给，取第一个存在的。 */
+/** Bảng vá. Đường dẫn file được cho theo danh sách ứng viên, lấy cái đầu tiên tồn tại. */
 function patchTable() {
   return [
     {
@@ -51,7 +52,7 @@ function pickFile(entry) {
     try {
       if (f && fs.existsSync(f)) return f;
     } catch {
-      /* 忽略不可访问的候选 */
+      /* Bỏ qua ứng viên không truy cập được */
     }
   }
   return null;
@@ -121,7 +122,7 @@ function status(entry) {
   };
 }
 
-/** 读 asar 头部：偏移 12 处 4 字节是 header 长度，头部从 16 开始。 */
+/** Đọc header của asar: 4 byte tại offset 12 là độ dài header, header bắt đầu từ byte 16. */
 function readAsarHeader(buf) {
   const headerSize = buf.readUInt32LE(12);
   const start = 16;
@@ -139,9 +140,9 @@ function asarEntry(json, relPath) {
 }
 
 /**
-   带 integrity 的 asar：改内容的同时把头部 SHA256 换掉。
-   哈希是 64 位十六进制，等长替换不改变头部大小与偏移。
-   目前只处理单块文件（目标文件都小于 4MB）。
+   asar có integrity: thay đổi nội dung đồng thời thay SHA256 trong header.
+   Hash là 64 ký tự hex, thay thế cùng độ dài không làm thay đổi kích thước và offset của header.
+   Hiện chỉ xử lý file đơn khối (file mục tiêu đều nhỏ hơn 4MB).
 */
 function patchAsarIntegrity(out, entry) {
   const { headerSize, start, json } = readAsarHeader(out);
@@ -188,7 +189,7 @@ function patchAsarIntegrity(out, entry) {
   return { changed, hdrChanged, oldHash, newHash };
 }
 
-/** 应用补丁：先备份，再替换，写入临时文件后原子替换。 */
+/** Áp dụng vá: backup trước, sau đó thay thế, ghi vào file tạm rồi thay thế nguyên tử. */
 function apply(entry) {
   if (entry.unsupported) throw new Error("该客户端有内嵌完整性校验，字节补丁会导致启动失败，已禁用");
   const file = pickFile(entry);
@@ -237,7 +238,7 @@ function apply(entry) {
   return { file, changed, hdrChanged, backup: bak, sizeBefore: buf.length, sizeAfter: fs.statSync(file).size };
 }
 
-/** 还原：用备份覆盖回去，保留备份。 */
+/** Hoàn nguyên: ghi đè bằng bản backup, giữ lại file backup. */
 function revert(entry) {
   const file = pickFile(entry);
   if (!file) throw new Error("找不到目标文件");

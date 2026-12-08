@@ -1,27 +1,27 @@
-/** 破甲目标；本构建已移除全部内置提示词与 V1–V5 版本，页面仅保留清理与还原能力。 */
+/** Các mục tiêu phá giáp; bản build này đã xóa toàn bộ prompt tích hợp và phiên bản V1–V5, trang chỉ giữ lại khả năng dọn dẹp và hoàn nguyên. */
 import variantInfo from "../../variant.json";
 
 export const APP_NAME = variantInfo.appName;
-/** 界面展示的版本号，由构建变体写入 variant.json。 */
+/** Số phiên bản hiển thị trên giao diện, được build variant ghi vào variant.json. */
 export const APP_VERSION = variantInfo.version || "1.0";
 
 export type Target = {
   id: string;
-  /** 侧栏导航名 */
+  /** Tên điều hướng trên thanh bên */
   nav: string;
-  /** 页面小标（英文代号 + 中文） */
+  /** Tiêu đề nhỏ của trang (tên tiếng Anh + tiếng Trung) */
   eyebrow: string;
-  /** 页面大标题 */
+  /** Tiêu đề lớn của trang */
   title: string;
-  /** 页面导语 */
+  /** Lời dẫn đầu trang */
   desc: string;
-  /** 卸载按钮文案；没有该字段表示不支持卸载 */
+  /** Nhãn nút gỡ cài đặt; không có trường này nghĩa là không hỗ trợ gỡ cài đặt */
   uninstallLabel: string;
-  /** 主视觉卡片的图标字 */
+  /** Chữ icon trên thẻ hình ảnh chính */
   icon: string;
 };
 
-/** 所有目标共用的导语。 */
+/** Lời dẫn dùng chung cho tất cả các mục tiêu. */
 const TARGET_DESC =
   "指令来源是你放进 memory 目录的 .md 文件。" +
   "反复执行不会叠加副作用；撤销时只回收本工具写入的那部分，原有记忆与配置保持原样。";
@@ -55,7 +55,7 @@ export const TARGETS: Target[] = [
     uninstallLabel: "撤销 Cursor 注入",
   },
   {
-    // OpenCode：全局规则 ~/.config/opencode/AGENTS.md，技能 ~/.config/opencode/skills
+    // OpenCode: quy tắc toàn cục ~/.config/opencode/AGENTS.md, kỹ năng ~/.config/opencode/skills
     id: "opencode",
     icon: "Oc",
     nav: "OpenCode 破甲",
@@ -83,8 +83,8 @@ export const TARGETS: Target[] = [
     uninstallLabel: "撤销 WorkBuddy 注入",
   },
   {
-    // WorkBuddy 国内版：同一个程序的两套发行，数据目录不同
-    // （国际版 ~/.workbuddy-ai，国内版 ~/.workbuddy），清理时同样要分开处理。
+    // WorkBuddy phiên bản nội địa: cùng một chương trình nhưng hai bản phân phối, thư mục dữ liệu khác nhau
+    // (bản quốc tế ~/.workbuddy-ai, bản nội địa ~/.workbuddy), khi dọn dẹp cũng phải xử lý riêng.
     id: "workbuddy-cn",
     icon: "Wb",
     nav: "WorkBuddy 国内版",
@@ -186,16 +186,13 @@ export const TUTORIAL_TEXT = [
   "                        QQ 群 764635322 · 永久免费",
 ].join("\n");
 
-/** 交流群号：界面按钮点击时复制到剪贴板，再尝试唤起 QQ。 */
+/** Số nhóm giao lưu: khi click nút trên giao diện thì copy vào clipboard, sau đó thử mở QQ. */
 export const QQ_GROUP = "764635322";
 
-/** 加入QQ群 / 不会用点这里：两个入口同一个群邀请链接。 */
+/** Tham gia nhóm QQ / Không biết dùng bấm vào đây: hai đầu vào cùng một link mời nhóm. */
 export const QQ_LINK = "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=764635322&card_type=group&source=qrcode";
 
-/** 满血中转站：点击后用系统浏览器打开。 */
-export const RELAY_LINK = "https://tuomi.club";
-
-/** 不会用点这里：导航栏点击后直接拉起 QQ 群。 */
+/** Không biết dùng bấm vào đây: click trên thanh điều hướng sẽ mở thẳng nhóm QQ. */
 export const HELP_LINK = "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=764635322&card_type=group&source=qrcode";
 
 export const DISCLAIMER_TITLE = "免责声明";
