@@ -23,6 +23,7 @@ const appDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 // 独立项目：不带参数时直接读 variant.json，本文件夹只产出自己那个变体
 const variant = process.argv[2] ||
   JSON.parse(readFileSync(join(appDir, "variant.json"), "utf8")).variant;
+const portableOnly = process.argv.includes("--portable-only");
 
 /** 界面展示的版本号：直接取 package.json，避免与安装包版本脱节。 */
 const DISPLAY_VERSION = JSON.parse(readFileSync(join(appDir, "package.json"), "utf8")).version;
@@ -113,7 +114,7 @@ const buildCfg = {
   afterPack: "scripts/after-pack.js",
   // 出 NSIS 安装器 + win-unpacked 应用目录；portable 目标仍需每次自解压，
   // 由下面的 zip 步骤替代。
-  win: { ...(base.win || {}), icon: cfg.icon, target: ["nsis", "dir"] },
+  win: { ...(base.win || {}), icon: cfg.icon, target: portableOnly ? ["dir"] : ["nsis", "dir"] },
   nsis: {
     ...(base.nsis || {}),
     shortcutName: cfg.appName,
